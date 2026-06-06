@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Admin {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String   // Hashed password
+  createdAt DateTime @default(now())
+}
+
+model Lecturer {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String   // Hashed password
+  name      String
+  subjects  Subject[]
+  createdAt DateTime @default(now())
+}
+
+model Student {
+  id        String   @id @default(uuid())
+  studentId String   @unique // Login ID (e.g., STU2026001)
+  name      String
+  dob       String?  // Optional Date of Birth for secondary login check (YYYY-MM-DD)
+  results   Result[]
+  lmsActivities LmsActivity[]
+  lmsRegistered Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Semester {
+  id        String   @id @default(uuid())
+  name      String   @unique // e.g., "Semester 1", "Semester 2"
+  results   Result[]
+  createdAt DateTime @default(now())
+}
+
+model Subject {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique // e.g., "CS101"
+  results   Result[]
+  lecturerId String?
+  lecturer  Lecturer? @relation(fields: [lecturerId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Result {
+  id         String   @id @default(uuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  semesterId String
+  semester   Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  subjectId  String
+  subject    Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  marks      Int      // Numeric score (0 - 100)
+  grade      String   // Letter grade (e.g., "A+", "B", etc.)
+  createdAt  DateTime @default(now())
+
+  @@unique([studentId, semesterId, subjectId]) // Avoid duplicate entries
+}
+
+model LmsActivity {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course    String   // e.g. "Python Programming" or "General Login"
+  loginTime DateTime @default(now())
+}
+
