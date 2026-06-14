@@ -30,6 +30,7 @@ model Student {
   dob       String?  // Optional Date of Birth for secondary login check (YYYY-MM-DD)
   results   Result[]
   lmsActivities LmsActivity[]
+  quizAttempts  QuizAttempt[]
   lmsRegistered Boolean @default(false)
   createdAt DateTime @default(now())
 }
@@ -74,3 +75,12 @@ model LmsActivity {
   loginTime DateTime @default(now())
 }
 
+model QuizAttempt {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  topic     String   // e.g., "Python"
+  score     Int
+  totalQuestions Int
+  attemptedAt DateTime @default(now())
+}
